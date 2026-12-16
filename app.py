@@ -14,7 +14,7 @@ def load_artifacts():
     return reg_model, clf_model, test_df
 
 reg_model, clf_model, test_df = load_artifacts()
-POWER_THRESHOLD = 445.0  # Verify exact locked value in notebooks/Jayed_Donnees_EDA.ipynb
+POWER_THRESHOLD = 439.91  # 25th percentile of PE on train.csv (see member3_classification/summary.json)
 
 # Sidebar: Jury Scenario Presets
 st.sidebar.header("Jury Demonstration Presets")
@@ -74,8 +74,9 @@ if actual_pe is not None:
 
 if scenario == "2. Real Test Case (Explained Model Error)":
     st.warning(
-        "**Why the Model Erred Here:** [Insert Member 2/3 finding during merge — e.g., unusual combination of high vacuum "
-        "and transitional humidity creates a non-linear turbine efficiency drop underestimated by the model.]"
+        "**Why the Model Erred Here:** Near-threshold boundary cases (|PE - 439.91| <= 5 MW) are the hardest "
+        "subgroup for classification (F1 = 0.785 vs. 0.888 overall), and high-temperature (AT >= 25.6 °C) / "
+        "high-vacuum (V >= 66.5 cm Hg) regimes concentrate most false positives and false negatives."
     )
 elif scenario == "3. Out-of-Range Extreme Temperature Test":
     st.warning(
