@@ -1,0 +1,7 @@
+{
+  "threshold_mw": 439.91,
+  "best_classifier": "RandomForest (n=200,d=None)",
+  "at_q75": 25.61,
+  "v_q75": 66.51,
+  "fp_vs_fn_note": "False Negatives (missing a low-power event) risk grid under-supply and reserve shortfalls, whereas False Positives (false low-power alarm) trigger unnecessary backup generation dispatch."
+}
