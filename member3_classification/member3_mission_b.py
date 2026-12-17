@@ -10,6 +10,9 @@ Deliverables:
 5. Comparison against "Member 2's regressor then threshold" (reg_pipeline.joblib).
 6. Error analysis on >= 2 hard subgroups + FP vs. FN cost evaluation.
 7. Export best classifier pipeline as clf_pipeline.joblib.
+
+Command-line version of member3_mission_b.ipynb; both write the same output files.
+Run notebooks/02_regression.ipynb first: this script loads models/reg_pipeline.joblib.
 """
 
 from pathlib import Path
@@ -37,6 +40,7 @@ from sklearn.metrics import (
 )
 
 warnings.filterwarnings("ignore", category=UserWarning)
+warnings.filterwarnings("ignore", category=FutureWarning)
 
 # Paths
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -207,6 +211,8 @@ def main():
     )
 
     # 7. Error Analysis on >= 2 Hard Subgroups (Test Set)
+    # Compare subgroups on accuracy, not F1 alone: hot / high-vacuum rows are ~80% low-power
+    # (vs. 26% overall), which raises F1 even though accuracy is lower.
     # Subgroup 1: Near-threshold boundary cases (|PE - threshold| <= 5 MW)
     # Subgroup 2: High-temperature regime (AT >= 75th percentile of train AT)
     # Subgroup 3: High-vacuum regime (V >= 75th percentile of train V)
