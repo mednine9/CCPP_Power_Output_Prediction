@@ -1,4 +1,4 @@
-# Python >= 3.11. Keep scikit-learn pinned: saved .joblib models only load with the version that created them.
+# Python >= 3.12. Keep scikit-learn pinned: saved .joblib models only load with the version that created them.
 pandas==3.1.2
 numpy==2.5.5
 scikit-learn==1.10.0

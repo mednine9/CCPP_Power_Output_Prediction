@@ -1,7 +1,7 @@
 # Combined Cycle Power Plant (CCPP) — Electrical Output Prediction & Dispatch Alerting
 
 **Course:** MGSI Artificial Intelligence (2026–2027) — Project 13 (*Performance d'une centrale électrique*)  
-**Repository:** [mednine9/CCPP_Power_Output_Prediction](https://github.com/mednine9/CCPP_Power_Output_Prediction)  
+**Repository:** [mednine9/AI_Project](https://github.com/mednine9/AI_Project)  
 **Dataset:** UCI Combined Cycle Power Plant (9,568 hourly-averaged operating records, 4 ambient sensors, 0 missing values)
 
 ---
@@ -19,14 +19,16 @@ This project builds a dual-mission machine learning pipeline to support plant op
 
 ## 2. Dataset & Variable Dictionary
 
-* **Source:** UCI Machine Learning Repository — Combined Cycle Power Plant Data Set (9,568 rows, independent hourly averages collected over 6 years when the plant operated at full load; no timestamps are present, so standard random/stratified splits apply without time-series leakage).
+* **Source:** UCI Machine Learning Repository — Combined Cycle Power Plant Data Set (9,568 rows, independent hourly averages collected over 6 years when the plant operated at full load; no timestamps are present, so a random split applies without time-series leakage). 41 exact duplicates are removed, which leaves 9,527 rows.
+* **Citation:** Tüfekci, P. & Kaya, H. (2014). *Combined Cycle Power Plant* [dataset]. UCI Machine Learning Repository. [doi.org/10.24432/C5002N](https://doi.org/10.24432/C5002N)
+* **Licence:** [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
 
 | Feature / Target | Role | Physical Meaning | Unit | Typical Range |
 | :--- | :--- | :--- | :--- | :--- |
 | **`AT`** | Input ($X_1$) | Ambient Temperature | °C | 1.81 – 37.11 °C |
 | **`V`** | Input ($X_2$) | Exhaust Vacuum (steam turbine back-pressure) | cm Hg | 25.36 – 81.56 cm Hg |
 | **`AP`** | Input ($X_3$) | Ambient Pressure | mbar | 992.89 – 1033.30 mbar |
-| **`RH`** | Input ($X_4$) | Relative Humidity | % | 25.56 – 100.02 % |
+| **`RH`** | Input ($X_4$) | Relative Humidity | % | 25.56 – 100.16 % |
 | **`PE`** | Target A ($y_{reg}$) | Net Hourly Electrical Energy Output | MW | 420.26 – 495.76 MW |
 | **`Low_Power`** | Target B ($y_{clf}$) | Binary alert (`1` if `PE < train_threshold`, else `0`) | Binary | Derived on `train.csv` only |
 
@@ -35,7 +37,7 @@ This project builds a dual-mission machine learning pipeline to support plant op
 ## 3. Repository Architecture
 
 ```text
-CCPP_Power_Output_Prediction/
+AI_Project/
 ├── data/
 │   ├── Folds5x2_pp.xlsx           # Raw UCI dataset
 │   ├── train.csv                  # Frozen training split (used for fitting & threshold calculation)
@@ -47,15 +49,11 @@ CCPP_Power_Output_Prediction/
 │   ├── extrap_poly2.joblib        # Extrapolation study: polynomial trained on moderate temperatures
 │   └── extrap_rf.joblib           # Extrapolation study: Random Forest trained on moderate temperatures
 ├── notebooks/
-│   ├── Projet13_CCPP_Main.ipynb   # Final single notebook: the three notebooks below, merged in order
-│   ├── Jayed_Donnees_EDA.ipynb    # Member 1: data audit, EDA, frozen split
-│   └── 02_regression.ipynb        # Member 2: Mission A + extrapolation study
-├── member3_classification/
-│   ├── member3_mission_b.ipynb    # Member 3: Mission B + error analysis
-│   ├── member3_mission_b.py       # Same analysis as a command-line script
-│   └── *.csv, summary.json, plots/  # Generated result tables and confusion matrices
+│   └── Projet13_CCPP_Main.ipynb   # The whole project: EDA and split, Mission A, Mission B
+├── results/                       # Generated Mission B result tables, summary.json and plots
 ├── figures/                       # Generated Mission A figures
-├── app.py                         # Offline Streamlit live demo (4 sensor sliders + jury presets)
+├── app.py                         # Offline Streamlit live demo (4 sliders, presets, any real test hour)
+├── .streamlit/config.toml         # Demo colors
 ├── requirements.txt               # Pinned Python dependencies
 └── README.md
 ```
@@ -64,7 +62,7 @@ CCPP_Power_Output_Prediction/
 
 ## 4. How to Run
 
-Requires Python 3.11 or newer. Run every command from the repository root.
+Requires Python 3.12 or newer. Run every command from the repository root.
 
 ```bash
 python -m venv .venv
@@ -78,13 +76,9 @@ pip install -r requirements.txt
 streamlit run app.py
 ```
 
-**Reproduce everything:** open `notebooks/Projet13_CCPP_Main.ipynb` and choose *Restart Kernel & Run All*. To use the separate notebooks instead, run them in this order:
+**Reproduce everything:** open `notebooks/Projet13_CCPP_Main.ipynb` and choose *Restart Kernel & Run All*. It regenerates the splits, models, figures and result tables.
 
-1. `notebooks/Jayed_Donnees_EDA.ipynb` (writes the splits)
-2. `notebooks/02_regression.ipynb` (writes `reg_pipeline.joblib` and the extrapolation models)
-3. `member3_classification/member3_mission_b.ipynb` or `.py` (loads `reg_pipeline.joblib`, writes `clf_pipeline.joblib`)
-
-> **Keep scikit-learn at the pinned version.** Saved models may not load in another version. If you change it, rerun the steps above to regenerate all of them.
+> **Keep scikit-learn at the pinned version.** Saved models may not load in another version. If you change it, rerun the notebook to regenerate all of them.
 
 ---
 
